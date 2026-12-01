@@ -256,7 +256,7 @@
     color: var(--pasta-olive);
   }
 
-  body:has(.staff-shell) .create-form {
+  body:has(.staff-shell) :is(.create-form, .form-sheet:has(form)) {
     --staff-surface: var(--pasta-form-surface);
     --staff-field-line: #83897e;
     --pasta-line: var(--pasta-tint-line);
@@ -266,12 +266,12 @@
     --color-gray-300: #b6bbb0;
   }
 
-  body:has(.staff-shell) :is(.create-form.form-sheet, dialog.create-form, .create-form-panel) {
+  body:has(.staff-shell) :is(.create-form.form-sheet, .form-sheet:has(form), dialog.create-form, .create-form-panel) {
     background: var(--staff-surface);
     border-color: var(--pasta-tint-line);
   }
 
-  body:has(.staff-shell) .create-form > :is(.formal-page-header, .form-heading) {
+  body:has(.staff-shell) :is(.create-form, .form-sheet:has(form)) > :is(.formal-page-header, .form-heading) {
     background: var(--pasta-list-heading);
     border-color: var(--pasta-tint-line);
   }

@@ -127,12 +127,12 @@ export default function ProveedorDetallePage({
             Código de persona: {proveedor.idPersona}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <BackToListButton onClick={irVolver} />
+        <div className="flex flex-nowrap items-center justify-end gap-2 overflow-x-auto">
           <button type="button" onClick={() => navigate(`/compras/proveedores/${proveedor.idPersona}/modificar`)}
             className="rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600">
             Editar
           </button>
+          <BackToListButton onClick={irVolver} />
         </div>
       </FormalPageHeader>
       {contenido}

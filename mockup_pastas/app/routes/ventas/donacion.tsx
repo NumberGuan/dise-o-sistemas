@@ -97,7 +97,7 @@ function DonationForm({ onClose, onSaved }: { onClose: () => void; onSaved: (num
           </section>
           <label className={label}>Observaciones<textarea rows={3} maxLength={2000} value={observations} onChange={event => setObservations(event.target.value)} className={field} placeholder="Referencias de la entrega o motivo de la donación" /></label>
         </fieldset>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-5"><p className="text-lg font-semibold text-gray-900">Total donación: $0</p><div className="flex gap-3"><button type="button" disabled={pending} onClick={onClose} className={button}>Cancelar</button><button type="submit" disabled={pending || !clients.length || !items.length} className="rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50">{pending ? "Registrando…" : "Registrar donación"}</button></div></div>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-5"><p className="text-lg font-semibold text-gray-900">Total donación: $0</p><div className="ml-auto flex gap-3"><button type="button" disabled={pending} onClick={onClose} className={button}>Cancelar</button><button type="submit" disabled={pending || !clients.length || !items.length} className="rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50">{pending ? "Registrando…" : "Registrar donación"}</button></div></div>
       </form>
       </SalesFormHeader>
     </div>;

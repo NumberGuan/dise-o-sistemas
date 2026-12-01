@@ -21,7 +21,7 @@ export default function ProductionDocument({ title, name, code, status, metadata
   return <div className="production-document-page mx-auto max-w-5xl px-4 py-8 text-gray-900 sm:px-6 lg:px-8">
     <div className="production-document-toolbar">
       <p className="text-sm font-medium text-gray-500">{moduleLabel} / {title}</p>
-      <div className="flex flex-wrap items-center gap-2">{actions}<BackToListButton onClick={onClose} /></div>
+      <div className="production-document-toolbar-actions">{actions}<BackToListButton onClick={onClose} /></div>
     </div>
     <article className="production-document" aria-label={`${title}: ${name}`}>
       <header className="production-document-header">

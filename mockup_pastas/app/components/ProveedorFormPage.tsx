@@ -276,7 +276,7 @@ export default function ProveedorFormPage({
             setAltura(value.streetNumber); setPiso(value.floor); setDepartamento(value.apartment);
           }} /></div>
 
-          <div className="mt-6 flex items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
             <button
               type="button"
               onClick={irVolver}

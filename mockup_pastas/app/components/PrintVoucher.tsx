@@ -34,11 +34,13 @@ type Props = {
   recipientLabel?: string;
   children?: ReactNode;
   preview?: boolean;
+  toolbarLabel?: ReactNode;
+  toolbarEnd?: ReactNode;
 };
 const money = (amount: number) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" }).format(amount);
 const dateLabel = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.split("-").reverse().join("/") : value;
 
-export default function PrintVoucher({ title, document: voucher, client, recipient, recipientLines = [], issuer, details = [], payments, totalLabel = "Total", signature = false, recipientLabel = "Datos del destinatario", children, preview = false, discountLabel = "Descuento", extraTotals = [], allocations }: Props) {
+export default function PrintVoucher({ title, document: voucher, client, recipient, recipientLines = [], issuer, details = [], payments, totalLabel = "Total", signature = false, recipientLabel = "Datos del destinatario", children, preview = false, toolbarLabel, toolbarEnd, discountLabel = "Descuento", extraTotals = [], allocations }: Props) {
   const [ready, setReady] = useState(false);
   const [sharing, setSharing] = useState(false);
   const printId = useId();
@@ -75,7 +77,9 @@ export default function PrintVoucher({ title, document: voucher, client, recipie
     window.print();
   }
   return <>
-    <div className={preview ? "mb-5 flex max-w-full flex-wrap items-center justify-end gap-2" : "inline-flex max-w-full flex-wrap items-center gap-2"}>
+    <div className={preview ? "voucher-preview-toolbar" : "inline-flex max-w-full flex-wrap items-center gap-2"}>
+    {toolbarLabel && <span className="voucher-preview-toolbar-label">{toolbarLabel}</span>}
+    <div className="voucher-preview-toolbar-actions">
     <button type="button" disabled={!ready} onClick={print} className="shop-primary inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:opacity-50">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="M6 9V3h12v6M6 18H3v-8h18v8h-3M6 14h12v7H6zM17 11h1" /></svg>
       Imprimir comprobante
@@ -84,6 +88,8 @@ export default function PrintVoucher({ title, document: voucher, client, recipie
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4" /></svg>
       Compartir comprobante
     </button>
+    {toolbarEnd}
+    </div>
     </div>
     {preview && <article className="print-voucher sales-document">{content}</article>}
     {sharing && <ShareVoucher printId={printId} title={title} number={voucher.number} onClose={() => setSharing(false)} />}

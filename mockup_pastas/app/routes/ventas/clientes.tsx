@@ -131,7 +131,7 @@ function ClientForm({ client, onCancel, onSave, pending, serverError, canChangeC
           </div>
           <PhoneFields primary={values.phone} additional={values.additionalPhones} onChange={(phone, additionalPhones) => setValues(current => ({ ...current, phone, additionalPhones }))} disabled={pending} />
           <ClientAddressesEditor addresses={values.addresses} onChange={addresses => setValues(current => ({ ...current, addresses }))} disabled={pending} />
-          <div className="flex flex-col-reverse gap-2 border-t border-gray-100 pt-4 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse items-end gap-2 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-end">
             <button type="button" disabled={pending} onClick={onCancel} className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-amber-600">Cancelar</button>
             <button type="submit" disabled={pending} className="rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">{pending ? "Guardando…" : "Guardar cliente"}</button>
           </div>
