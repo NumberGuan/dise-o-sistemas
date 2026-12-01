@@ -100,8 +100,11 @@ function LogoutIcon({ className = "" }: IconProps) {
 
 export default function Sidebar({ open, onClose, user }: SidebarProps) {
   const { pathname } = useLocation();
-  const isCatalogRoute = pathname.startsWith("/administracion/catalogos/");
-  const isCurrentItem = (to: string, isActive: boolean) => isActive || (to === "/administracion" && isCatalogRoute);
+  const isCurrentItem = (to: string) =>
+    pathname === to ||
+    (to === "/administracion"
+      ? pathname.startsWith("/administracion/catalogos/")
+      : pathname.startsWith(`${to}/`));
   const canLogout = ["Administrador", "Ventas", "Producción"].includes(user.role);
   const compactRole = user.role === "Administrador" ? "Admin" : user.role;
 
@@ -238,17 +241,17 @@ export default function Sidebar({ open, onClose, user }: SidebarProps) {
                             <NavLink
                               key={item.to}
                               to={item.to}
-                              end
+                              end={item.to === "/administracion"}
                               onClick={handleNavigate}
-                              className={({ isActive }) =>
+                              className={() =>
                                 `staff-menu-link relative block rounded-md px-3 py-2 text-sm transition-colors ${
-                                  isCurrentItem(item.to, isActive) ? "staff-menu-link-active font-semibold" : ""
+                                  isCurrentItem(item.to) ? "staff-menu-link-active font-semibold" : ""
                                 }`
                               }
                             >
-                              {({ isActive }) => (
+                              {() => (
                                 <>
-                                  {isCurrentItem(item.to, isActive) && (
+                                  {isCurrentItem(item.to) && (
                                     <motion.span
                                       layoutId="sidebar-active-item"
                                       aria-hidden="true"
