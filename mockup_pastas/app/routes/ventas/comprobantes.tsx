@@ -1,3 +1,4 @@
+import { useConfirmation } from "~/components/ConfirmationDialog";
 import SalesDocument from "~/components/SalesDocument";
 import { SortableList, SortableTable } from "~/components/SortableRows";
 import { currentSalesDate, invoiceAmounts } from "~/data/billing";
@@ -355,6 +356,7 @@ type InvoiceDetailProps = {
 };
 
 function InvoiceDetail({ invoice, onClose, onEdit, onStatusChange }: InvoiceDetailProps) {
+  const requestConfirmation = useConfirmation();
   const { clients, orders, receipts } = useLoaderData<typeof loader>();
   const client = clients.find(c => c.id === invoice.clientId);
   const order = orders.find(o => o.id === invoice.orderId);
@@ -371,11 +373,15 @@ function InvoiceDetail({ invoice, onClose, onEdit, onStatusChange }: InvoiceDeta
               {invoice.status === "Borrador" && (
                 <>
                   <button type="button" onClick={onEdit} className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50">Editar borrador</button>
-                  <button type="button" onClick={() => onStatusChange("Emitido")} className="w-full rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-amber-800">Emitir</button>
+                  <button type="button" data-confirm-action onClick={() => onStatusChange("Emitido")} className="w-full rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-amber-800">Emitir</button>
                 </>
               )}
               {invoice.status === "Emitido" && payment.paid === 0 && (
-                <button type="button" onClick={() => { if(confirm("¿Estás seguro de anular esta factura?")) onStatusChange("Anulado"); }} className="w-full rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-700 shadow-sm hover:bg-red-50">Anular factura</button>
+                <button type="button" onClick={() => requestConfirmation({
+                  title: "¿Estás seguro de anular esta factura?",
+                  confirmLabel: "Anular factura",
+                  onConfirm: () => onStatusChange("Anulado"),
+                })} className="w-full rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-700 shadow-sm hover:bg-red-50">Anular factura</button>
               )}
               {invoice.status === "Emitido" && payment.paid > 0 && <p className="text-xs leading-5 text-gray-700">Para anular esta factura, primero anulá los recibos registrados.</p>}
 

@@ -93,7 +93,7 @@ export function ProductForm({ product, onCancel, onSave, recipeDraft }: { produc
             <input type="number" min="0" step="0.01" required value={stock} onChange={(e) => setStock(e.target.value)} className={field} />
           </label>
         </div>
-        <div className="flex flex-col-reverse gap-2 border-t border-gray-100 pt-4 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse items-end gap-2 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-end">
           <button type="button" onClick={onCancel} className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-amber-600">Cancelar</button>
           <button type="submit" className="rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Guardar producto</button>
         </div>

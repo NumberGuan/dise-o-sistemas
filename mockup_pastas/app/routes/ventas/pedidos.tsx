@@ -1,3 +1,4 @@
+import { useConfirmation } from "~/components/ConfirmationDialog";
 import { useInternalData } from "~/components/InternalDataProvider";
 import SalesDocument from "~/components/SalesDocument";
 import { SortableList, SortableTable } from "~/components/SortableRows";
@@ -473,6 +474,7 @@ type OrderDetailsProps = {
 };
 
 function OrderDetails({ order, client, onClose, onEdit, onChangeStatus, backLabel }: OrderDetailsProps) {
+  const requestConfirmation = useConfirmation();
   const { SAMPLE_REMITS } = useInternalData("sales");
   const SAMPLE_EMPLOYEES = useInternalData("employeeDirectory");
   const catalogs = useCatalogs();
@@ -506,13 +508,13 @@ function OrderDetails({ order, client, onClose, onEdit, onChangeStatus, backLabe
           )}
           
           {order.status === "Pendiente" && (
-            <button type="button" onClick={() => onChangeStatus("En preparación")} className="w-full rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-sky-700 transition">
+            <button type="button" data-confirm-action onClick={() => onChangeStatus("En preparación")} className="w-full rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-sky-700 transition">
               Pasar a "En preparación"
             </button>
           )}
 
           {order.status === "En preparación" && (
-            <button type="button" onClick={() => onChangeStatus("Listo para remito")} className="w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 transition">
+            <button type="button" data-confirm-action onClick={() => onChangeStatus("Listo para remito")} className="w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 transition">
               Marcar como Listo
             </button>
           )}
@@ -521,9 +523,11 @@ function OrderDetails({ order, client, onClose, onEdit, onChangeStatus, backLabe
 
           {order.status !== "Cancelado" && order.status !== "Facturado" && !activeRemit && (
             <button type="button" onClick={() => {
-              if (confirm("¿Está seguro que desea cancelar este pedido?")) {
-                onChangeStatus("Cancelado");
-              }
+              requestConfirmation({
+                title: "¿Querés cancelar este pedido?",
+                confirmLabel: "Cancelar pedido",
+                onConfirm: () => onChangeStatus("Cancelado"),
+              });
             }} className="w-full rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700 hover:bg-red-100 transition">
               Cancelar Pedido
             </button>

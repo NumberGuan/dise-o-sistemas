@@ -18,6 +18,102 @@
   --pasta-serif: Georgia, "Times New Roman", serif;
 }
 
+.caja-page form > button {
+  display: block;
+  margin-left: auto;
+}
+
+.confirmation-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--pasta-line);
+  border-top: 4px solid var(--pasta-terracotta);
+  border-radius: 1rem;
+  padding: clamp(1.25rem, 4vw, 1.75rem);
+  background: var(--pasta-cream);
+  color: var(--pasta-olive);
+  box-shadow: 0 16px 44px #20231a33;
+}
+
+.confirmation-dialog::backdrop {
+  background: #20231a80;
+}
+
+.confirmation-dialog__title {
+  font-size: 1.25rem;
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.shop-store .confirmation-dialog__title {
+  font-family: var(--pasta-serif);
+}
+
+.confirmation-dialog__description {
+  margin-top: 0.625rem;
+  color: var(--pasta-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.confirmation-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--pasta-line);
+  padding-top: 1rem;
+}
+
+.confirmation-dialog__actions button {
+  min-height: 2.75rem;
+  border: 1px solid var(--pasta-line);
+  border-radius: 0.625rem;
+  padding: 0.5rem 1rem;
+  background: var(--pasta-cream);
+  color: var(--pasta-olive);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.confirmation-dialog__actions button:first-child:hover {
+  background: var(--pasta-paper);
+}
+
+.confirmation-dialog__actions button:last-child {
+  border-color: var(--pasta-terracotta);
+  background: var(--pasta-terracotta);
+  color: white;
+}
+
+.confirmation-dialog__actions button:last-child:hover:not(:disabled) {
+  border-color: var(--pasta-terracotta-dark);
+  background: var(--pasta-terracotta-dark);
+}
+
+.confirmation-dialog__actions button:focus-visible {
+  outline: 2px solid var(--pasta-terracotta-dark);
+  outline-offset: 2px;
+}
+
+.confirmation-dialog__actions button:disabled {
+  opacity: 0.55;
+}
+
+@media (max-width: 30rem) {
+  .confirmation-dialog__actions {
+    flex-direction: column-reverse;
+  }
+}
+
 /* Hace reconocible el título principal dentro de cada pantalla. */
 .page-surface h1 {
   width: fit-content;

@@ -1,4 +1,5 @@
 import { useInternalData } from "~/components/InternalDataProvider";
+import { useConfirmation } from "~/components/ConfirmationDialog";
 import MaintenanceDocument, { MaintenanceSection, maintenanceDate } from "~/components/MaintenanceDocument";
 import { SortableList } from "~/components/SortableRows";
 import ModulePageHeader from "~/components/ModulePageHeader";
@@ -176,7 +177,7 @@ function MaintenanceForm({ item, preselectedMachineId, onCancel, onSave }: { ite
         </div>
       </form>
 
-      <div className="flex flex-col-reverse gap-2 border-t border-gray-100 bg-gray-50 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+      <div className="flex flex-col-reverse items-end gap-2 border-t border-gray-100 bg-gray-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-6">
         <button type="button" onClick={onCancel} className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-amber-600">Cancelar</button>
         <button type="button" form="maintenance-form" data-validate-form onClick={(e) => submit(e as unknown as FormEvent, false)} className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-amber-600">Guardar Programado</button>
         <button type="button" form="maintenance-form" data-validate-form onClick={(e) => submit(e as unknown as FormEvent, true)} className="rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">Guardar e Iniciar</button>
@@ -186,6 +187,7 @@ function MaintenanceForm({ item, preselectedMachineId, onCancel, onSave }: { ite
 }
 
 function MaintenanceDetails({ order, onClose, onEdit, onTransition }: { order: MaintenanceOrder; onClose: () => void; onEdit: () => void; onTransition: (next: MaintenanceStatus, items: MaintenanceOrderItem[], endDate: string) => { error?: string } | void; }) {
+  const requestConfirmation = useConfirmation();
   const SAMPLE_EMPLOYEES = useInternalData("employeeDirectory");
   const { SAMPLE_MACHINES } = useInternalData("maintenance");
   const employee = order.responsibleType === "Empleado" ? SAMPLE_EMPLOYEES.find((e) => e.id === order.responsibleEmployeeId) : null;
@@ -239,9 +241,13 @@ function MaintenanceDetails({ order, onClose, onEdit, onTransition }: { order: M
               {error && <p role="alert" className="mt-2 rounded-lg bg-red-50 p-2 text-xs text-red-800">{error}</p>}
 
               {order.status === "Programado" && (
-                 <div className="mt-3 flex flex-col gap-2">
-                   <button type="button" onClick={() => handleTransition("En curso")} className="w-full rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">Iniciar orden</button>
-                   <button type="button" onClick={() => handleTransition("Cancelado")} className="w-full rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Cancelar orden</button>
+                 <div className="mt-3 flex flex-col items-end gap-2">
+                   <button type="button" data-confirm-action onClick={() => handleTransition("En curso")} className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">Iniciar orden</button>
+                   <button type="button" onClick={() => requestConfirmation({
+                     title: "¿Querés cancelar esta orden de mantenimiento?",
+                     confirmLabel: "Cancelar orden",
+                     onConfirm: () => handleTransition("Cancelado"),
+                   })} className="rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Cancelar orden</button>
                  </div>
               )}
 
@@ -252,7 +258,7 @@ function MaintenanceDetails({ order, onClose, onEdit, onTransition }: { order: M
                        <input type="date" required value={endDate} onChange={(e) => setEndDate(e.target.value)} className={field} />
                      </label>
                    </div>
-                   <button type="button" data-validate-form onClick={() => handleTransition("Finalizado")} className="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Finalizar orden</button>
+                   <button type="button" data-validate-form onClick={() => handleTransition("Finalizado")} className="ml-auto block rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Finalizar orden</button>
                  </div>
               )}
 

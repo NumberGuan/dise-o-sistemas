@@ -27,7 +27,7 @@ function AuthForm({ mode, redirectTo, storefront }: { mode: AuthMode; redirectTo
   const AuthFormElement = storefront ? fetcher.Form : Form;
 
   return (
-    <AuthFormElement noValidate method="post" action={storefront ? `/${mode}?acceso=1` : undefined} preventScrollReset className="space-y-6">
+    <AuthFormElement noValidate method="post" data-confirm-skip action={storefront ? `/${mode}?acceso=1` : undefined} preventScrollReset className="space-y-6">
       <input type="hidden" name="redirectTo" value={redirectTo ?? ""} />
       <div className="space-y-4">
         {isRegister && (

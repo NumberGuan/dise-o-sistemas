@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router";
+import { useConfirmation } from "~/components/ConfirmationDialog";
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 type FieldError = { field: HTMLElement; message: string };
@@ -49,10 +50,14 @@ function Feedback({ field, message }: FieldError) {
 /** Shared feedback for native forms, router forms and buttons that save locally. */
 export default function FormValidation({ children }: { children: ReactNode }) {
   const location = useLocation();
+  const requestConfirmation = useConfirmation();
   const [errors, setErrors] = useState<FieldError[]>([]);
   const [focusRequest, setFocusRequest] = useState<{ field: HTMLElement } | null>(null);
   const fieldKeys = useRef(new WeakMap<HTMLElement, number>());
   const nextKey = useRef(0);
+  const approvedActions = useRef(new WeakSet<Element>());
+  const approvedForms = useRef(new WeakSet<HTMLFormElement>());
+  const editedForms = useRef(new WeakSet<HTMLFormElement>());
 
   useEffect(() => { setErrors([]); setFocusRequest(null); }, [location.key]);
   useEffect(() => {
@@ -82,6 +87,30 @@ export default function FormValidation({ children }: { children: ReactNode }) {
     requestAnimationFrame(() => setErrors(current => current.map(error => ({ ...error, message: errorMessage(error.field) })).filter(error => error.message)));
   }
 
+  function needsConfirmation(form: HTMLFormElement) {
+    return form.getAttribute("method")?.toLowerCase() !== "get"
+      && !form.hasAttribute("data-confirm-skip")
+      && form.getAttribute("action") !== "/logout";
+  }
+
+  function hasUnsavedChanges() {
+    return Array.from(document.querySelectorAll<HTMLFormElement>("form"))
+      .filter(form => !form.hasAttribute("data-confirm-skip") && form.getAttribute("method")?.toLowerCase() !== "get")
+      .some(form => editedForms.current.has(form));
+  }
+
+  function confirmAction(action: Element, onConfirm: () => void, isCancel = false) {
+    const label = action.textContent?.trim() || action.getAttribute("aria-label") || "Confirmar";
+    requestConfirmation({
+      title: isCancel ? "¿Querés cancelar?" : "¿Confirmás esta operación?",
+      description: isCancel
+        ? "Los datos que todavía no guardaste se perderán."
+        : "Se guardarán los datos y se aplicará la acción seleccionada.",
+      confirmLabel: isCancel ? "Sí, cancelar" : label,
+      onConfirm,
+    });
+  }
+
   return <div className="contents"
     onInvalidCapture={event => {
       const field = event.target;
@@ -91,19 +120,66 @@ export default function FormValidation({ children }: { children: ReactNode }) {
       }
     }}
     onSubmitCapture={event => {
-      if (event.target instanceof HTMLFormElement && !validate(event.target)) {
+      if (!(event.target instanceof HTMLFormElement)) return;
+      const form = event.target;
+      if (!validate(form)) {
         event.preventDefault();
         event.stopPropagation();
+      } else if (approvedForms.current.delete(form) || !needsConfirmation(form)) {
+        return;
+      } else {
+        event.preventDefault();
+        event.stopPropagation();
+        const submitter = (event.nativeEvent as SubmitEvent).submitter;
+        confirmAction(submitter instanceof HTMLElement ? submitter : form, () => {
+          if (!form.isConnected) return;
+          approvedForms.current.add(form);
+          form.requestSubmit(submitter instanceof HTMLElement ? submitter : undefined);
+        });
       }
     }}
     onClickCapture={event => {
-      const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button[data-validate-form]") : null;
-      if (button?.form && !validate(button.form, button.hasAttribute("data-validate-complete"))) {
+      const action = event.target instanceof Element ? event.target.closest<HTMLElement>("button, a") : null;
+      if (!action) return;
+      if (approvedActions.current.delete(action)) return;
+      const button = action instanceof HTMLButtonElement ? action : null;
+      if (button?.disabled || action.hasAttribute("data-confirm-skip")) return;
+      const validationButton = button?.matches("[data-validate-form]") ? button : null;
+      if (validationButton?.form && !validate(validationButton.form, validationButton.hasAttribute("data-validate-complete"))) {
         event.preventDefault();
         event.stopPropagation();
+        return;
+      }
+      const label = action.textContent?.trim().toLowerCase();
+      const isCancel = label === "cancelar" || (label === "volver al listado" && hasUnsavedChanges());
+      const isSaveButton = !!validationButton?.form && needsConfirmation(validationButton.form);
+      const isStateChange = action.hasAttribute("data-confirm-action");
+      if (isCancel || isSaveButton || isStateChange) {
+        event.preventDefault();
+        event.stopPropagation();
+        confirmAction(action, () => {
+          if (!action.isConnected) return;
+          approvedActions.current.add(action);
+          action.click();
+        }, isCancel);
       } else if (errors.length) refresh();
     }}
-    onInputCapture={refresh} onChangeCapture={refresh} onResetCapture={() => setErrors([])}>
+    onInputCapture={event => {
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLTextAreaElement) {
+        if (event.target.form) editedForms.current.add(event.target.form);
+      }
+      refresh();
+    }}
+    onChangeCapture={event => {
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLTextAreaElement) {
+        if (event.target.form) editedForms.current.add(event.target.form);
+      }
+      refresh();
+    }}
+    onResetCapture={event => {
+      if (event.target instanceof HTMLFormElement) editedForms.current.delete(event.target);
+      setErrors([]);
+    }}>
     {children}
     {errors.map(error => {
       if (!fieldKeys.current.has(error.field)) fieldKeys.current.set(error.field, nextKey.current++);

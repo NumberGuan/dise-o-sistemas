@@ -92,7 +92,7 @@ function MachineForm({ machine, onCancel, onSave }: { machine: Machine | null; o
             <textarea rows={3} value={observations} onChange={(e) => setObservations(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-100" />
           </label>
         </div>
-        <div className="flex flex-col-reverse gap-2 border-t border-gray-100 pt-4 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse items-end gap-2 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-end">
           <button type="button" onClick={onCancel} className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-amber-600">Cancelar</button>
           <button type="submit" className="rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Guardar máquina</button>
         </div>
@@ -121,7 +121,7 @@ function MachineDetails({ machine, onClose, onEdit, onToggleStatus }: { machine:
       { label: "Próximo mantenimiento programado", value: next ? maintenanceDate(next.estimatedDate) : "Sin programar" },
     ]}
     controlsLabel="Gestión de la máquina"
-    controls={<div className="flex flex-wrap items-center gap-3">
+    controls={<div className="flex flex-wrap items-center justify-end gap-3">
       <button type="button" onClick={onToggleStatus} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">{machine.status === "Inactiva" ? "Activar máquina" : "Desactivar máquina"}</button>
       <Link to={`/mantenimiento/mantenimientos?maquina=${machine.id}`} className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700">Programar mantenimiento</Link>
     </div>}>

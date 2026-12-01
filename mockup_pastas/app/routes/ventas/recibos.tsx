@@ -1,3 +1,4 @@
+import { useConfirmation } from "~/components/ConfirmationDialog";
 import SalesDocument from "~/components/SalesDocument";
 import { SortableList, SortableTable } from "~/components/SortableRows";
 import { CatalogField } from "~/components/InlineCatalog";
@@ -456,6 +457,7 @@ type ReceiptDetailProps = {
 };
 
 function ReceiptDetail({ receipt, notice, onClose, onEdit, onChangeStatus }: ReceiptDetailProps) {
+  const requestConfirmation = useConfirmation();
   const { clients, orders } = useLoaderData<typeof loader>();
   const client = clients.find(c => c.id === receipt.clientId);
 
@@ -465,7 +467,7 @@ function ReceiptDetail({ receipt, notice, onClose, onEdit, onChangeStatus }: Rec
     ]} actions={<>
 
             {receipt.status === "Borrador" && (
-              <button type="button" onClick={() => onChangeStatus("Registrado")} className="w-full rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-800 transition">
+              <button type="button" data-confirm-action onClick={() => onChangeStatus("Registrado")} className="w-full rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-800 transition">
                 Registrar Pago
               </button>
             )}
@@ -477,7 +479,12 @@ function ReceiptDetail({ receipt, notice, onClose, onEdit, onChangeStatus }: Rec
             )}
 
             {receipt.status === "Registrado" && (
-              <button type="button" onClick={() => { if(confirm("¿Estás seguro de anular este recibo? Los saldos volverán a su estado anterior.")) onChangeStatus("Anulado"); }} className="w-full rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 shadow-sm hover:bg-red-50 transition">
+              <button type="button" onClick={() => requestConfirmation({
+                title: "¿Estás seguro de anular este recibo?",
+                description: "Los saldos volverán a su estado anterior.",
+                confirmLabel: "Anular recibo",
+                onConfirm: () => onChangeStatus("Anulado"),
+              })} className="w-full rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 shadow-sm hover:bg-red-50 transition">
                 Anular Recibo
               </button>
             )}

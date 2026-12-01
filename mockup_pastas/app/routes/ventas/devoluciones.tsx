@@ -1,3 +1,4 @@
+import { useConfirmation } from "~/components/ConfirmationDialog";
 import { useInternalData } from "~/components/InternalDataProvider";
 import SalesDocument from "~/components/SalesDocument";
 import { SortableList, SortableTable } from "~/components/SortableRows";
@@ -213,6 +214,7 @@ function ReturnForm({ customerReturn, initialRemitId, onCancel, onSave }: Return
 type ReturnDetailProps = { customerReturn: CustomerReturn; notice: string; onClose: () => void; onEdit: () => void; onChangeStatus: (status: CustomerReturnStatus) => void };
 
 function ReturnDetail({ customerReturn, notice, onClose, onEdit, onChangeStatus }: ReturnDetailProps) {
+  const requestConfirmation = useConfirmation();
   const { SAMPLE_CLIENTS, SAMPLE_REMITS, SAMPLE_ORDERS, SAMPLE_INVOICES } = useInternalData("sales");
   const client = SAMPLE_CLIENTS.find(candidate => candidate.id === customerReturn.clientId);
   const remit = SAMPLE_REMITS.find(candidate => candidate.id === customerReturn.remitId);
@@ -220,7 +222,16 @@ function ReturnDetail({ customerReturn, notice, onClose, onEdit, onChangeStatus 
   const invoice = SAMPLE_INVOICES.find(candidate => candidate.id === customerReturn.invoiceId);
   const totalUnits = customerReturn.items.reduce((total, item) => total + item.quantity, 0);
   return <SalesDocument onClose={onClose} actions={<>
-{customerReturn.status === "Borrador" && <><button type="button" onClick={() => onChangeStatus("Registrada")} className="w-full rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Registrar devolución</button><button type="button" onClick={onEdit} className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">Editar devolución</button></>}{customerReturn.status !== "Anulada" && <button type="button" onClick={() => { if (confirm("¿Estás seguro de anular esta devolución? Las cantidades registradas volverán a quedar disponibles.")) onChangeStatus("Anulada"); }} className="w-full rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Anular devolución</button>}
+      {customerReturn.status === "Borrador" && <>
+        <button type="button" data-confirm-action onClick={() => onChangeStatus("Registrada")} className="w-full rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Registrar devolución</button>
+        <button type="button" onClick={onEdit} className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">Editar devolución</button>
+      </>}
+      {customerReturn.status !== "Anulada" && <button type="button" onClick={() => requestConfirmation({
+        title: "¿Estás seguro de anular esta devolución?",
+        description: "Las cantidades registradas volverán a quedar disponibles.",
+        confirmLabel: "Anular devolución",
+        onConfirm: () => onChangeStatus("Anulada"),
+      })} className="w-full rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Anular devolución</button>}
     </>} title="Devolución cliente" document={{ ...customerReturn, total: customerReturn.estimatedRefundTotal }} client={client} notice={notice} totalLabel="Reintegro estimado" signature details={[
       { label: "Motivo", value: customerReturn.reason },
       { label: "Remito", value: remit?.number ?? customerReturn.remitId, href: `/ventas/remitos?remito=${encodeURIComponent(customerReturn.remitId)}` },

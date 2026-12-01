@@ -1,3 +1,4 @@
+import { useConfirmation } from "~/components/ConfirmationDialog";
 import { useInternalData } from "~/components/InternalDataProvider";
 import SalesDocument from "~/components/SalesDocument";
 import { SortableList, SortableTable } from "~/components/SortableRows";
@@ -319,6 +320,7 @@ type BudgetDetailProps = {
 };
 
 function BudgetDetail({ budget, onClose, onEdit, onChangeStatus, onConvertToOrder, conversionError, convertedOrder }: BudgetDetailProps) {
+  const requestConfirmation = useConfirmation();
   const { SAMPLE_CLIENTS, SAMPLE_ORDERS } = useInternalData("sales");
   const SAMPLE_EMPLOYEES = useInternalData("employeeDirectory");
   const client = SAMPLE_CLIENTS.find(c => c.id === budget.clientId);
@@ -334,17 +336,25 @@ function BudgetDetail({ budget, onClose, onEdit, onChangeStatus, onConvertToOrde
               </div>
             )}
             {budget.status === "Borrador" && (
-              <button type="button" onClick={() => onChangeStatus("Enviado")} className="w-full rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-700 transition">
+              <button type="button" data-confirm-action onClick={() => onChangeStatus("Enviado")} className="w-full rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-700 transition">
                 Marcar como Enviado
               </button>
             )}
 
             {budget.status === "Enviado" && (
               <>
-                <button type="button" onClick={() => onChangeStatus("Aceptado")} className="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 transition">
+                <button type="button" onClick={() => requestConfirmation({
+                  title: "¿Querés aceptar este presupuesto?",
+                  confirmLabel: "Aceptar presupuesto",
+                  onConfirm: () => onChangeStatus("Aceptado"),
+                })} className="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 transition">
                   Marcar como Aceptado
                 </button>
-                <button type="button" onClick={() => onChangeStatus("Rechazado")} className="w-full rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 shadow-sm hover:bg-red-50 transition">
+                <button type="button" onClick={() => requestConfirmation({
+                  title: "¿Querés rechazar este presupuesto?",
+                  confirmLabel: "Rechazar presupuesto",
+                  onConfirm: () => onChangeStatus("Rechazado"),
+                })} className="w-full rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 shadow-sm hover:bg-red-50 transition">
                   Marcar como Rechazado
                 </button>
               </>

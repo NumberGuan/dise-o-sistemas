@@ -131,48 +131,6 @@ export function AnimatedNumber({ value }: { value: number }) {
   return <span ref={ref}>{value.toLocaleString("es-AR")}</span>;
 }
 
-const HOLD_MS = 1200;
-
-/* Botón para acciones destructivas: hay que mantenerlo apretado para confirmar. */
-export function HoldToConfirm({ label, holdingLabel, onConfirm, className }: { label: string; holdingLabel: string; onConfirm: () => void; className: string }) {
-  const [holding, setHolding] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  function start() {
-    setHolding(true);
-    timer.current = window.setTimeout(() => { setHolding(false); onConfirm(); }, HOLD_MS);
-  }
-  function stop() {
-    window.clearTimeout(timer.current);
-    setHolding(false);
-  }
-
-  return (
-    <button
-      type="button"
-      onPointerDown={start}
-      onPointerUp={stop}
-      onPointerLeave={stop}
-      onKeyDown={(e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); } }}
-      onKeyUp={stop}
-      onBlur={stop}
-      className={`relative overflow-hidden ${className}`}
-    >
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 bg-red-100"
-        style={{
-          clipPath: holding ? "inset(0 0 0 0)" : "inset(0 100% 0 0)",
-          transition: holding ? `clip-path ${HOLD_MS}ms linear` : "clip-path 200ms cubic-bezier(0.23, 1, 0.32, 1)",
-        }}
-      />
-      <span className="relative">{holding ? holdingLabel : label}</span>
-    </button>
-  );
-}
-
 /* Avisos breves después de guardar o cambiar de estado. */
 type ToastTone = "success" | "info";
 type ToastItem = { id: number; message: string; tone: ToastTone };

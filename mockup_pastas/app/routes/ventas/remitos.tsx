@@ -1,3 +1,4 @@
+import { useConfirmation } from "~/components/ConfirmationDialog";
 import { useInternalData } from "~/components/InternalDataProvider";
 import SalesDocument from "~/components/SalesDocument";
 import { SortableList, SortableTable } from "~/components/SortableRows";
@@ -214,6 +215,7 @@ type RemitDetailProps = {
 };
 
 function RemitDetail({ remit, notice, onClose, onEdit, onChangeStatus }: RemitDetailProps) {
+  const requestConfirmation = useConfirmation();
   const { SAMPLE_CLIENTS, SAMPLE_ORDERS, SAMPLE_CUSTOMER_RETURNS, getRemitAvailableQuantity } = useInternalData("sales");
   const client = SAMPLE_CLIENTS.find(c => c.id === remit.clientId);
   const order = SAMPLE_ORDERS.find(o => o.id === remit.orderId);
@@ -239,13 +241,18 @@ function RemitDetail({ remit, notice, onClose, onEdit, onChangeStatus }: RemitDe
             )}
 
             {remit.status === "Borrador" && (
-              <button type="button" onClick={() => onChangeStatus("Despachado")} className="w-full rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-700 transition">
+              <button type="button" data-confirm-action onClick={() => onChangeStatus("Despachado")} className="w-full rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-700 transition">
                 Marcar como Despachado
               </button>
             )}
 
             {remit.status === "Despachado" && (
-              <button type="button" onClick={() => onChangeStatus("Entregado")} className="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 transition">
+              <button type="button" onClick={() => requestConfirmation({
+                title: "¿Confirmás la entrega?",
+                description: "El remito quedará marcado como entregado.",
+                confirmLabel: "Confirmar entrega",
+                onConfirm: () => onChangeStatus("Entregado"),
+              })} className="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 transition">
                 Confirmar Entrega
               </button>
             )}
@@ -257,7 +264,11 @@ function RemitDetail({ remit, notice, onClose, onEdit, onChangeStatus }: RemitDe
             )}
 
             {remit.status !== "Anulado" && remit.status !== "Entregado" && (
-              <button type="button" onClick={() => { if(confirm("¿Estás seguro de anular este remito?")) onChangeStatus("Anulado"); }} className="w-full rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 shadow-sm hover:bg-red-50 transition">
+              <button type="button" onClick={() => requestConfirmation({
+                title: "¿Estás seguro de anular este remito?",
+                confirmLabel: "Anular remito",
+                onConfirm: () => onChangeStatus("Anulado"),
+              })} className="w-full rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 shadow-sm hover:bg-red-50 transition">
                 Anular remito
               </button>
             )}

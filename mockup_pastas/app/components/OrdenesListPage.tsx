@@ -6,20 +6,10 @@ import { useNavigate } from "react-router";
 import { formatFecha, formatMoney, getMontoTotal } from "~/data/ordenes";
 
 export default function OrdenesListPage() {
-  const { useOrdenes, deleteOrden, getProveedorPorId } = useInternalData("purchases");
+  const { useOrdenes, getProveedorPorId } = useInternalData("purchases");
   const navigate = useNavigate();
 
   const ordenes = useOrdenes();
-
-  const confirmarEliminar = (id: number, numero: string) => {
-    if (
-      window.confirm(
-        `¿Estás seguro de eliminar la orden "${numero}"? Esta acción no se puede deshacer.`,
-      )
-    ) {
-      deleteOrden(id);
-    }
-  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">

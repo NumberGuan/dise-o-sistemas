@@ -88,6 +88,10 @@ function CatalogScreen({ definition }: { definition: (typeof CATALOG_DEFINITIONS
       {backToAdmin}
       <BackToListButton onClick={() => setParams({})} disabled={pending} />
     </div>}
+    {mode === "detalle" && selected && <div className="mb-3 flex flex-nowrap items-center justify-end gap-3 overflow-x-auto pb-1">
+      <Link to={`?vista=editar&registro=${selected.id}`} className={secondary}>Editar</Link>
+      <BackToListButton onClick={() => setParams({})} />
+    </div>}
     {!isForm && <CatalogHeader className="mb-6 flex flex-wrap items-center justify-between gap-4">
       <div><p className="text-sm font-medium text-amber-700">{definition.group}</p><h1 className="mt-1 text-2xl font-bold">{mode === "detalle" && selected ? selected.name : definition.title}</h1><p className="mt-2 max-w-2xl text-sm text-gray-500">{definition.description}</p></div>
       {mode && <div className="flex flex-wrap items-center justify-end gap-2">{backToAdmin}</div>}
@@ -112,7 +116,6 @@ function CatalogScreen({ definition }: { definition: (typeof CATALOG_DEFINITIONS
         </Form>
       </section> : mode === "detalle" && selected ? <section className="max-w-2xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
         <dl className="grid gap-4 text-sm">{[["Código", selected.id], ["Estado", selected.active ? "Activo" : "Inactivo"], ["Descripción", selected.description || "Sin descripción"], ...(parentDefinition ? [[parentDefinition.title, parentLabel(selected)]] : []), ...(selected.behavior ? [["Forma de entrega", selected.behavior === "pickup" ? "Retiro" : "Envío con dirección"]] : []), ...(definition.key === "marcas" ? [["Materias primas", MATERIAS_PRIMAS_PRODUCCION.filter(material => brandRawMaterials(selected).includes(material.idMateriaPrima)).map(material => material.nombre).join(", ") || "Sin materias primas asociadas"]] : [])].map(([label, value]) => <div key={label}><dt className="text-gray-500">{label}</dt><dd className="mt-1 font-medium">{value}</dd></div>)}</dl>
-        <div className="mt-6 flex gap-3"><Link to="?" className={secondary}>Volver al listado</Link><Link to={`?vista=editar&registro=${selected.id}`} className={secondary}>Editar</Link></div>
       </section> : <>
         <dl className="mb-6 grid grid-cols-3 gap-3">{[["Total", rows.length], ["Activos", rows.filter(item => item.active).length], ["Inactivos", rows.filter(item => !item.active).length]].map(([label, value]) => <div key={label} className="rounded-xl border border-gray-200 bg-white p-4"><dt className="text-sm text-gray-500">{label}</dt><dd className="mt-1 text-2xl font-bold">{value}</dd></div>)}</dl>
         <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">

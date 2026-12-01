@@ -12,6 +12,7 @@ import "./app.css";
 import storefrontStylesheet from "./components/storefront.css?url";
 import staffStylesheet from "./components/staff.css?url";
 import FormValidation from "~/components/FormValidation";
+import { ConfirmationProvider } from "~/components/ConfirmationDialog";
 import NavigationLoading from "~/components/NavigationLoading";
 import { protectResponse } from "~/utils/access.server";
 
@@ -53,7 +54,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <>
-      <FormValidation><Outlet /></FormValidation>
+      <ConfirmationProvider>
+        <FormValidation><Outlet /></FormValidation>
+      </ConfirmationProvider>
       <NavigationLoading />
     </>
   );

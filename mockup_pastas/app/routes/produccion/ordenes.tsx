@@ -13,7 +13,8 @@ import { Link } from "react-router";
 
 
 import { ESTADOS_ORDEN_PRODUCCION, codigo, consumoTotal, siguienteId, type MateriaPrima, type ConsumoMateriaPrima, type DetalleOrdenProduccion, type EstadoOrdenProduccion, type OrdenProduccion } from "~/data/produccion";
-import { AnimatedBadge, Collapse, EASE_OUT, HoldToConfirm, rowMotion, toast } from "~/components/motion";
+import { AnimatedBadge, Collapse, EASE_OUT, rowMotion, toast } from "~/components/motion";
+import { useConfirmation } from "~/components/ConfirmationDialog";
 
 const field = "mt-1 h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-100";
 const labelClass = "block text-sm font-medium text-gray-700";
@@ -228,7 +229,7 @@ function ProductionOrderForm({ order, onCancel, onSave }: { order: OrdenProducci
         )}
       </form>
 
-      <div className="flex flex-col-reverse gap-2 border-t border-gray-100 bg-gray-50 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+      <div className="flex flex-col-reverse items-end gap-2 border-t border-gray-100 bg-gray-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-6">
         <button type="button" onClick={onCancel} className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-amber-600">Cancelar</button>
         <button type="submit" form="production-order-form" className="rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Guardar orden</button>
       </div>
@@ -242,6 +243,7 @@ function ProductionOrderDetails({ order, onClose, onEdit, onTransition }: {
   onEdit: () => void;
   onTransition: (next: EstadoOrdenProduccion, cantidades: Record<number, string>, fechaFin: string, vencimiento: string) => string | void;
 }) {
+  const requestConfirmation = useConfirmation();
   const { getProducto, getReceta, getMateriaPrima } = useInternalData("production");
   const { SAMPLE_MACHINES } = useInternalData("maintenance");
   const SAMPLE_EMPLOYEES = useInternalData("employeeDirectory");
@@ -279,9 +281,13 @@ function ProductionOrderDetails({ order, onClose, onEdit, onTransition }: {
               <AnimatePresence mode="wait" initial={false}>
               <motion.div key={order.estado} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18, ease: EASE_OUT }}>
               {order.estado === "Pendiente" && (
-                <div className="mt-3 flex flex-col gap-2">
-                  <button type="button" onClick={() => handleTransition("En proceso")} className="w-full rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">Iniciar producción</button>
-                  <HoldToConfirm label="Mantené presionado para cancelar" holdingLabel="Seguí presionando..." onConfirm={() => handleTransition("Cancelada")} className="w-full rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 select-none" />
+                <div className="mt-3 flex flex-col items-end gap-2">
+                  <button type="button" data-confirm-action onClick={() => handleTransition("En proceso")} className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">Iniciar producción</button>
+                  <button type="button" onClick={() => requestConfirmation({
+                    title: "¿Querés cancelar esta orden de producción?",
+                    confirmLabel: "Cancelar orden",
+                    onConfirm: () => handleTransition("Cancelada"),
+                  })} className="rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Cancelar orden</button>
                 </div>
               )}
 
@@ -294,7 +300,7 @@ function ProductionOrderDetails({ order, onClose, onEdit, onTransition }: {
                     <input type="date" required value={vencimiento} onChange={(e) => setVencimiento(e.target.value)} className={field} />
                   </label>
                   <p className="text-xs text-gray-500">Al finalizar, la cantidad generada se suma al stock de cada producto con el vencimiento de este lote.</p>
-                  <button type="button" data-validate-form onClick={() => handleTransition("Finalizada")} className="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Finalizar orden</button>
+                  <button type="button" data-validate-form onClick={() => handleTransition("Finalizada")} className="ml-auto block rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Finalizar orden</button>
                 </div>
               )}
 

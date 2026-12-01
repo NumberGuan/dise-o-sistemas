@@ -1,4 +1,5 @@
 import { CatalogField } from "~/components/InlineCatalog";
+import { ConfirmationDialog } from "~/components/ConfirmationDialog";
 import { useEffect, useRef, useState } from "react";
 import AddressFields from "~/components/AddressFields";
 import { EMPTY_ADDRESS } from "~/data/domicilios";
@@ -194,7 +195,7 @@ export default function ClienteCarrito() {
   const needsAddress = deliveryNeedsAddress(catalogs, fulfillment);
   const fetchers = useFetchers();
   const checkoutFormRef = useRef<HTMLFormElement>(null);
-  const confirmationRef = useRef<HTMLDialogElement>(null);
+  const [reviewingCheckout, setReviewingCheckout] = useState(false);
   const isBusy = fetchers.some((current) => current.state !== "idle");
   const canCheckout = !isBusy && cart.length > 0 && total !== null && isActive && (!needsAddress || Boolean(selectedAddress));
   const savingAddress = addressFetcher.state !== "idle";
@@ -260,9 +261,9 @@ export default function ClienteCarrito() {
 
       {cart.length === 0 && <section className="shop-panel mt-5 rounded-2xl border p-5 sm:p-6" aria-label="Direcciones guardadas">{addressControls}</section>}
 
-      {cart.length > 0 && <fetcher.Form ref={checkoutFormRef} noValidate method="post" onSubmit={(event) => {
+      {cart.length > 0 && <fetcher.Form ref={checkoutFormRef} noValidate method="post" data-confirm-skip onSubmit={(event) => {
         event.preventDefault();
-        if (canCheckout) confirmationRef.current?.showModal();
+        if (canCheckout) setReviewingCheckout(true);
       }} className="shop-panel mt-5 rounded-2xl border p-5 sm:p-6">
         <input type="hidden" name="intent" value="checkout" />
         <h2 className="shop-heading font-semibold">Datos para el pedido</h2>
@@ -274,7 +275,7 @@ export default function ClienteCarrito() {
         <label htmlFor="order-observations" className="mt-4 block text-sm font-medium text-gray-700">Observaciones de entrega</label>
         <textarea id="order-observations" name="observations" rows={2} maxLength={500} className="mt-1 w-full rounded-xl border border-[#e5d9cb] px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-amber-700" placeholder="Indicaciones para recibir el pedido" />
         {fetcher.state === "idle" && fetcher.data?.error && <p role="alert" className="mt-3 text-sm text-red-700">{fetcher.data.error}</p>}
-        <div className="mt-4 flex flex-col gap-3 shop-rule border-t pt-4 sm:flex-row sm:items-center sm:justify-between"><p className="text-xs leading-5 text-gray-500">Al confirmar, el pedido queda registrado como pendiente para que Ventas lo gestione.</p><button type="submit" disabled={!canCheckout} className="min-h-11 shrink-0 shop-primary px-5 text-sm font-semibold text-white disabled:opacity-50">{fetcher.state !== "idle" ? "Confirmando…" : "Confirmar pedido"}</button></div>
+        <div className="mt-4 flex flex-col items-end gap-3 shop-rule border-t pt-4 sm:flex-row sm:items-center sm:justify-between"><p className="self-stretch text-xs leading-5 text-gray-500">Al confirmar, el pedido queda registrado como pendiente para que Ventas lo gestione.</p><button type="submit" disabled={!canCheckout} className="min-h-11 shrink-0 shop-primary px-5 text-sm font-semibold text-white disabled:opacity-50">{fetcher.state !== "idle" ? "Confirmando…" : "Confirmar pedido"}</button></div>
       </fetcher.Form>}
       <dialog ref={addressDialogRef} aria-labelledby="delivery-address-title" onCancel={event => { if (savingAddress) event.preventDefault(); }} className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto shop-panel shop-dialog rounded-2xl border p-5 text-gray-900 sm:p-6">
         <h2 id="delivery-address-title" className="shop-heading font-semibold">{renamingAddressId ? "Cambiar nombre de la dirección" : "Agregar dirección de entrega"}</h2>
@@ -296,9 +297,17 @@ export default function ClienteCarrito() {
           </div>
         </addressFetcher.Form>
       </dialog>
-      <dialog ref={confirmationRef} aria-labelledby="checkout-confirmation-title" aria-describedby="checkout-confirmation-description" className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto shop-panel shop-dialog rounded-2xl border p-5 text-gray-900 sm:p-6">
-        <h2 id="checkout-confirmation-title" className="shop-heading font-semibold">¿Deseás confirmar el pedido?</h2>
-        <p id="checkout-confirmation-description" className="mt-2 text-sm text-gray-600">Revisá los productos que vas a comprar antes de confirmar.</p>
+      {reviewingCheckout && <ConfirmationDialog
+        title="¿Deseás confirmar el pedido?"
+        description="Revisá los productos que vas a comprar antes de confirmar."
+        cancelLabel="Volver al carrito"
+        confirmLabel="Sí, confirmar pedido"
+        confirmDisabled={!canCheckout}
+        onDismiss={() => setReviewingCheckout(false)}
+        onConfirm={() => {
+          if (canCheckout && checkoutFormRef.current) void fetcher.submit(checkoutFormRef.current);
+        }}
+      >
         <ul aria-label="Productos a comprar" className="mt-5 shop-divide shop-rule divide-y border-y">
           {cart.map((item) => <li key={item.productId} className="flex items-start justify-between gap-4 py-4">
             <div className="min-w-0">
@@ -313,15 +322,7 @@ export default function ClienteCarrito() {
           <strong className="text-xl tabular-nums">{total === null ? "No disponible" : currency.format(total)}</strong>
         </div>
         <p className="mt-3 text-xs leading-5 text-gray-500">El pedido quedará pendiente para que Ventas lo gestione.</p>
-        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <button type="button" autoFocus onClick={() => confirmationRef.current?.close()} className="shop-secondary min-h-11 px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800">Volver al carrito</button>
-          <button type="button" disabled={!canCheckout} onClick={() => {
-            if (!canCheckout || !checkoutFormRef.current) return;
-            void fetcher.submit(checkoutFormRef.current);
-            confirmationRef.current?.close();
-          }} className="min-h-11 shop-primary px-5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:opacity-50">Sí, confirmar pedido</button>
-        </div>
-      </dialog>
+      </ConfirmationDialog>}
       {fetcher.state === "idle" && fetcher.data?.success && fetcher.data.intent === "checkout" && <p role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Pedido confirmado. Ya podés consultarlo en Mis pedidos.</p>}
 
       <aside className="shop-tint mt-5 rounded-2xl border p-4 sm:p-5" aria-labelledby="order-flow-title">
