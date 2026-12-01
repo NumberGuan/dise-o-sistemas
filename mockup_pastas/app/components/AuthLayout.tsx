@@ -1,7 +1,9 @@
+import { useRef } from "react";
 import { Link, useSearchParams } from "react-router";
 import AuthDialog, { type AuthMode } from "~/components/AuthDialog";
 
 export default function AuthLayout({ mode }: { mode: AuthMode }) {
+  const termsDialog = useRef<HTMLDialogElement>(null);
   const [params] = useSearchParams();
   const isOpen = mode === "register" || params.get("acceso") === "1";
   const redirectTo = params.get("redirectTo");
@@ -36,9 +38,46 @@ export default function AuthLayout({ mode }: { mode: AuthMode }) {
         </div>
         <p className="landing-invitation">Elegí lo que te gusta. Nosotros ponemos el sabor.</p>
       </section>
-      <footer className="landing-footer"><p>Una mesa, muchas historias.</p><span>Pastas · Salsas · Momentos compartidos</span></footer>
+      <footer className="landing-footer">
+        <div className="landing-footer-copy">
+          <p>Una mesa, muchas historias.</p>
+          <span>Pastas · Salsas · Momentos compartidos</span>
+        </div>
+        <div className="landing-help">
+          <button type="button" className="landing-secondary" aria-haspopup="dialog" onClick={() => termsDialog.current?.showModal()}>Términos y Condiciones</button>
+          <a href="/manual-de-usuario.pdf" download="Manual de usuario - Fabrica de Pastas.pdf" className="landing-secondary">Manual de Usuario</a>
+        </div>
+      </footer>
     </div>
     <div className="landing-stamp" aria-hidden="true"><span>El sabor de</span><strong>estar<br />juntos.</strong><span>Fábrica de pastas</span></div>
+    <dialog ref={termsDialog} className="auth-dialog landing-terms-dialog" aria-labelledby="landing-terms-title">
+      <div className="auth-card">
+        <header className="auth-card-title landing-terms-heading">
+          <h2 id="landing-terms-title">Términos y Condiciones</h2>
+          <button type="button" className="auth-close" aria-label="Cerrar términos y condiciones" onClick={() => termsDialog.current?.close()}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+        <div className="landing-terms-copy">
+          <section>
+            <h3>Cuenta y acceso</h3>
+            <p>Podés explorar el catálogo sin una cuenta. Para confirmar pedidos, guardar favoritos y consultar tus pedidos, ingresá con tu cuenta de cliente. Mantené tus datos de contacto actualizados y tu contraseña en privado.</p>
+          </section>
+          <section>
+            <h3>Catálogo y pedidos</h3>
+            <p>Los precios y la disponibilidad que ves corresponden al catálogo de muestra. Antes de confirmar, revisá los productos y las cantidades. El pedido queda registrado como pendiente para que el equipo de Ventas lo gestione.</p>
+          </section>
+          <section>
+            <h3>Entrega y seguimiento</h3>
+            <p>Al hacer un pedido, elegí el retiro en local o el envío. Si elegís envío, seleccioná la dirección donde querés recibirlo. Podés consultar el estado en Mis pedidos y editarlo mientras figure como pendiente.</p>
+          </section>
+          <section>
+            <h3>Datos de la cuenta</h3>
+            <p>La aplicación usa tus datos de contacto y domicilio para identificar tu cuenta y gestionar pedidos, entregas y facturación. Podés actualizar tus datos desde Mi perfil.</p>
+          </section>
+        </div>
+      </div>
+    </dialog>
     <AuthDialog mode={isOpen ? mode : null} loginUrl={loginUrl} registerUrl={registerUrl} closeUrl={closeUrl} redirectTo={redirectTo ?? undefined} />
   </main>;
 }
