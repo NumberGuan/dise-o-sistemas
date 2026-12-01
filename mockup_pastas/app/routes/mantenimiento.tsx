@@ -4,10 +4,10 @@ import { Outlet, useLocation } from "react-router";
 import { requireUserAndRole } from "~/utils/session.server";
 import type { Route } from "./+types/mantenimiento";
 
-export const middleware = [restrictTo("Administrador", "Producción")];
+export const middleware = [restrictTo("Administrador", "Mantenimiento")];
 
 export const loader = async ({ request }: Route.LoaderArgs) => {
-  await requireUserAndRole(request, ["Administrador", "Producción"]);
+  await requireUserAndRole(request, ["Administrador", "Mantenimiento"]);
   return null;
 };
 

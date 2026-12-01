@@ -4,10 +4,10 @@ import { requireUserAndRole } from "~/utils/session.server";
 import type { Route } from "./+types/index";
 import PurchasesDashboard from "~/components/PurchasesDashboard";
 
-export const middleware = [restrictTo("Cliente", "Administrador")];
+export const middleware = [restrictTo("Cliente", "Administrador", "Compras")];
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const user = await requireUserAndRole(request, ["Cliente", "Administrador"]);
+  const user = await requireUserAndRole(request, ["Cliente", "Administrador", "Compras"]);
   if (user.role === "Cliente") throw redirect("/compras/catalogo");
   return null;
 }

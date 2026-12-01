@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Form, Link, useActionData, useFetcher, useNavigate, useNavigation } from "react-router";
+import { Form, Link, useActionData, useFetcher, useNavigate, useNavigation, useSearchParams } from "react-router";
 import AuthPasswordField from "~/components/AuthPasswordField";
 import "./auth-layout.css";
 
@@ -20,6 +20,7 @@ const labelClass = "block text-sm font-medium text-gray-700";
 function AuthForm({ mode, redirectTo, storefront }: { mode: AuthMode; redirectTo?: string; storefront: boolean }) {
   const actionData = useActionData<{ error?: string }>();
   const navigation = useNavigation();
+  const [params] = useSearchParams();
   const fetcher = useFetcher<{ error?: string }>();
   const isRegister = mode === "register";
   const error = (storefront ? fetcher.data : actionData)?.error;
@@ -29,6 +30,7 @@ function AuthForm({ mode, redirectTo, storefront }: { mode: AuthMode; redirectTo
   return (
     <AuthFormElement noValidate method="post" data-confirm-skip action={storefront ? `/${mode}?acceso=1` : undefined} preventScrollReset className="space-y-6">
       <input type="hidden" name="redirectTo" value={redirectTo ?? ""} />
+      {!isRegister && params.get("clave") === "restablecida" && <p role="status" className="rounded-md bg-emerald-50 p-3 text-sm text-emerald-800">Tu contraseña se restableció. Ya podés iniciar sesión.</p>}
       <div className="space-y-4">
         {isRegister && (
           <div>
@@ -41,8 +43,9 @@ function AuthForm({ mode, redirectTo, storefront }: { mode: AuthMode; redirectTo
           <input id="email" name="email" type="email" required autoComplete="email" placeholder="nombre@correo.com" className={`mt-1 ${inputClass}`} />
         </div>
         <div>
-          <label htmlFor="password" className={labelClass}>{isRegister ? "Contraseña (mínimo 6 caracteres)" : "Contraseña"}</label>
+          <label htmlFor="password" className={labelClass}>{isRegister ? "Contraseña (más de 6 caracteres)" : "Contraseña"}</label>
           <AuthPasswordField newPassword={isRegister} invalid={Boolean(error)} />
+          {!isRegister && <Link to="/recuperar-contrasena" className="mt-2 inline-block text-sm font-medium text-amber-800 hover:underline">¿Olvidaste tu contraseña?</Link>}
         </div>
         {isRegister && <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">Las cuentas creadas desde este formulario tienen acceso de Cliente.</p>}
       </div>

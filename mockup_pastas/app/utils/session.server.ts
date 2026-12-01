@@ -3,6 +3,7 @@ import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { canAccessAccount, getUserById, mutateUser, type User, type Role } from "./db.server";
+import { getEmployees, withEmployees } from "~/data/employees.server";
 import { guestCartItems, mergeGuestCart } from "~/data/guest-cart";
 
 const configuredSessionSecret = process.env.SESSION_SECRET?.trim();
@@ -58,32 +59,45 @@ export const sessionStorage = createCookieSessionStorage({
   },
 });
 
-export async function createUserSession(userId: string, redirectTo: string, request?: Request, expectedPasswordHash?: string) {
-  const session = await sessionStorage.getSession(request?.headers.get("Cookie"));
-  const cart = guestCartItems(session.get("guestCart"));
-  if (request) await revokeSession(session.get("userId"), session.get("sessionToken"));
+export async function hasActiveEmployeeAccount(user: User) {
+  if (!user.employeeId) return true;
+  return (await getEmployees()).some(employee => employee.id === user.employeeId && employee.status === "Activo");
+}
 
-  const token = randomBytes(32).toString("hex");
-  const now = Date.now();
-  const user = await mutateUser(userId, user => {
-    if (!canAccessAccount(user) || (expectedPasswordHash && expectedPasswordHash !== user.passwordHash)) {
+export async function createUserSession(userId: string, redirectTo: string, request?: Request, expected?: Pick<User, "passwordHash" | "email" | "role">) {
+  const account = await getUserById(userId);
+  if (!account) throw new Error("La cuenta no está habilitada.");
+  if (!account.employeeId) return commit();
+  return withEmployees(async employees => {
+    if (!employees.some(employee => employee.id === account.employeeId && employee.status === "Activo")) {
       throw new Error("La cuenta no está habilitada.");
     }
-    if (cart.length && user.role === "Cliente") user.cart = mergeGuestCart(user.cart ?? [], cart);
-    user.sessions = [
-      ...((user.sessions ?? []).filter(session => session.expiresAt > now).slice(-19)),
-      { tokenHash: hashSessionToken(token), expiresAt: now + sessionLifetime * 1000 },
-    ];
+    return commit();
   });
-  session.unset("guestCart");
-  session.set("userId", userId);
-  session.set("sessionToken", token);
-  session.set("credentialVersion", credentialVersion(user));
-  return redirect(redirectTo, {
-    headers: {
-      "Set-Cookie": await sessionStorage.commitSession(session),
-    },
-  });
+
+  async function commit() {
+    const session = await sessionStorage.getSession(request?.headers.get("Cookie"));
+    const cart = guestCartItems(session.get("guestCart"));
+    if (request) await revokeSession(session.get("userId"), session.get("sessionToken"));
+
+    const token = randomBytes(32).toString("hex");
+    const now = Date.now();
+    const user = await mutateUser(userId, user => {
+      if (!canAccessAccount(user) || (expected && (expected.passwordHash !== user.passwordHash || expected.email !== user.email || expected.role !== user.role))) {
+        throw new Error("La cuenta no está habilitada.");
+      }
+      if (cart.length && user.role === "Cliente") user.cart = mergeGuestCart(user.cart ?? [], cart);
+      user.sessions = [
+        ...((user.sessions ?? []).filter(session => session.expiresAt > now).slice(-19)),
+        { tokenHash: hashSessionToken(token), expiresAt: now + sessionLifetime * 1000 },
+      ];
+    });
+    session.unset("guestCart");
+    session.set("userId", userId);
+    session.set("sessionToken", token);
+    session.set("credentialVersion", credentialVersion(user));
+    return redirect(redirectTo, { headers: { "Set-Cookie": await sessionStorage.commitSession(session) } });
+  }
 }
 
 export async function getUserSession(request: Request) {
@@ -100,7 +114,8 @@ export async function getUser(request: Request) {
   const user = await getUserById(userId);
   if (!user || !canAccessAccount(user) || session.get("credentialVersion") !== credentialVersion(user)) return null;
   const tokenHash = hashSessionToken(token);
-  return user.sessions?.some(session => session.tokenHash === tokenHash && session.expiresAt > Date.now()) ? user : null;
+  if (!user.sessions?.some(session => session.tokenHash === tokenHash && session.expiresAt > Date.now())) return null;
+  return await hasActiveEmployeeAccount(user) ? user : null;
 }
 
 async function revokeSession(userId: unknown, token: unknown) {

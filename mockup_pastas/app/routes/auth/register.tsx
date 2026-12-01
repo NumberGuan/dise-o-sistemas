@@ -5,6 +5,7 @@ import crypto from "node:crypto";
 import { createUserSession, getUser } from "~/utils/session.server";
 import { getUserByEmail, saveUser, hashPassword } from "~/utils/db.server";
 import type { Route } from "./+types/register";
+import { PASSWORD_LENGTH_HINT, validNewPassword } from "~/data/password-policy";
 
 export const meta: Route.MetaFunction = () => {
   return [
@@ -34,7 +35,7 @@ export const action = async ({ request }: Route.ActionArgs) => {
   const email = emailInput.trim().toLocaleLowerCase("en-US");
   if (name.length < 2 || name.length > 100) return { error: "El nombre debe tener entre 2 y 100 caracteres." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return { error: "Ingresá un correo electrónico válido." };
-  if (password.length < 6 || password.length > 128) return { error: "La contraseña debe tener entre 6 y 128 caracteres." };
+  if (!validNewPassword(password)) return { error: PASSWORD_LENGTH_HINT };
 
   try {
     const existingUser = await getUserByEmail(email);

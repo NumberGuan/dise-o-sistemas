@@ -12,17 +12,19 @@ type Props = {
   metadata: { label: string; value: ReactNode }[];
   onClose: () => void;
   actions?: ReactNode;
+  beforeDocument?: ReactNode;
   controls?: ReactNode;
   controlsLabel?: string;
   children: ReactNode;
 };
 
-export default function ProductionDocument({ title, name, code, status, metadata, onClose, actions, controls, children, moduleLabel = "Producción", controlsLabel = "Gestión de la orden" }: Props) {
+export default function ProductionDocument({ title, name, code, status, metadata, onClose, actions, beforeDocument, controls, children, moduleLabel = "Producción", controlsLabel = "Gestión de la orden" }: Props) {
   return <div className="production-document-page mx-auto max-w-5xl px-4 py-8 text-gray-900 sm:px-6 lg:px-8">
     <div className="production-document-toolbar">
       <p className="text-sm font-medium text-gray-500">{moduleLabel} / {title}</p>
       <div className="production-document-toolbar-actions">{actions}<BackToListButton onClick={onClose} /></div>
     </div>
+    {beforeDocument}
     <article className="production-document" aria-label={`${title}: ${name}`}>
       <header className="production-document-header">
         <div><p className="production-document-issuer">{EMPRESA.razonSocial}</p><p className="production-document-type">Departamento de {moduleLabel.toLocaleLowerCase("es-AR")} · {title}</p><h1>{name}</h1></div>

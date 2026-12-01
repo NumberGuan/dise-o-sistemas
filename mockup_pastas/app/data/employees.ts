@@ -22,3 +22,14 @@ export type Employee = {
 
 export const EMPLOYEE_ROLES: EmployeeRole[] = ["Administrador", "Vendedor", "Repartidor"];
 export const EMPLOYEE_STATUSES: EmployeeStatus[] = ["Activo", "Inactivo"];
+
+export function isValidIsoDate(date: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const timestamp = Date.parse(date);
+  return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === date;
+}
+
+export function nextEmployeeCode(employees: Employee[]) {
+  const nextNumber = Math.max(0, ...employees.map(employee => Number(employee.code.match(/(\d+)$/)?.[1]) || 0)) + 1;
+  return `EMP-${String(nextNumber).padStart(3, "0")}`;
+}

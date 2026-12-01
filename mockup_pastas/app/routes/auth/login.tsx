@@ -1,6 +1,6 @@
 import AuthLayout from "~/components/AuthLayout";
 import { data, redirect } from "react-router";
-import { createUserSession, getUser } from "~/utils/session.server";
+import { createUserSession, getUser, hasActiveEmployeeAccount } from "~/utils/session.server";
 import { canAccessAccount, getUserByEmail, verifyPassword } from "~/utils/db.server";
 import type { Route } from "./+types/login";
 import { localRedirect } from "~/utils/redirect";
@@ -32,7 +32,7 @@ export const action = async ({ request }: Route.ActionArgs) => {
   }
 
   const email = emailInput.trim().toLocaleLowerCase("en-US");
-  if (!email || email.length > 254 || password.length > 128) {
+  if (!email || email.length > 254) {
     return { error: "El correo o la contraseña no son válidos." };
   }
 
@@ -46,19 +46,19 @@ export const action = async ({ request }: Route.ActionArgs) => {
   let user;
   try {
     user = await getUserByEmail(email);
+    if (!user || !verifyPassword(password, user.passwordHash) || !canAccessAccount(user) || !await hasActiveEmployeeAccount(user)) {
+      return { error: "Credenciales incorrectas" };
+    }
   } catch {
     return { error: "No pudimos consultar las cuentas ahora. Intentá nuevamente más tarde." };
   }
-  if (!user || !verifyPassword(password, user.passwordHash) || !canAccessAccount(user)) {
-    return { error: "Credenciales incorrectas" };
-  }
 
   try {
-    const result = await createUserSession(user.id, redirectTo, request, user.passwordHash);
+    const result = await createUserSession(user.id, redirectTo, request, user);
     clearLoginAttempts(email);
     return result;
   } catch {
-    return { error: "No pudimos recuperar tu carrito. Intentá ingresar nuevamente." };
+    return { error: "No pudimos iniciar sesión. Intentá ingresar nuevamente." };
   }
 };
 

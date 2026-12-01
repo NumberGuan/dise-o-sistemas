@@ -70,7 +70,9 @@ const customerCatalogs = ["modalidades-entrega", "tipos-documento", "tipos-iva",
 const visibleCatalogs: Record<Exclude<Role, "Administrador">, readonly (keyof Catalogs)[]> = {
   Cliente: customerCatalogs,
   Ventas: [...customerCatalogs, "tipos-cliente", "medios-pago", "unidades"],
-  Producción: ["unidades", "tipos-producto", "subtipos-producto", "tipos-materia-prima", "marcas", "tipos-maquina", "tipos-mantenimiento"],
+  Producción: ["unidades", "tipos-producto", "subtipos-producto", "tipos-materia-prima", "marcas"],
+  Compras: ["tipos-documento", "unidades", "medios-pago", ...addressCatalogs],
+  Mantenimiento: ["tipos-maquina", "tipos-mantenimiento", "marcas"],
 };
 
 export async function getCatalogsForRole(role: Role): Promise<Catalogs> {

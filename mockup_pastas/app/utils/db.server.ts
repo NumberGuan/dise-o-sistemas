@@ -1,8 +1,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import type { StaffRole } from '~/data/staff-roles';
+import { PASSWORD_LENGTH_HINT, validNewPassword } from '../data/password-policy.ts';
 
-export type Role = 'Cliente' | 'Administrador' | 'Ventas' | 'Producción';
+export type Role = 'Cliente' | 'Administrador' | StaffRole;
 export type CustomerStatus = 'Activo' | 'Inactivo';
 
 export interface User {
@@ -10,6 +12,10 @@ export interface User {
   email: string;
   passwordHash: string;
   sessions?: { tokenHash: string; expiresAt: number }[];
+  employeeId?: string;
+  employeeAccountDisabled?: boolean;
+  administratorPasswordConfigured?: boolean;
+  passwordReset?: { tokenHash: string; expiresAt: number };
   role: Role;
   name: string;
   phone?: string;
@@ -91,7 +97,8 @@ async function writeUsersAtomically(users: User[]) {
 export async function saveUser(user: User): Promise<void> {
   await serialized(async () => {
     const users = await getUsers();
-    if (users.some((existing) => existing.id === user.id || existing.email.toLowerCase() === user.email.toLowerCase())) {
+    if (users.some(existing => existing.id === user.id || existing.email.toLowerCase() === user.email.toLowerCase() ||
+      (user.employeeId && existing.employeeId === user.employeeId))) {
       throw new Error('User already exists');
     }
     await writeUsersAtomically([...users, user]);
@@ -110,9 +117,8 @@ export async function getUserById(id: string) {
 
 export async function configureAdministrator(emailInput: string, password: string) {
   const email = emailInput.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || password.length < 16 || password.length > 128) {
-    throw new Error("Indicá un correo válido y una contraseña de entre 16 y 128 caracteres.");
-  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) throw new Error("Indicá un correo electrónico válido.");
+  if (!validNewPassword(password)) throw new Error(PASSWORD_LENGTH_HINT);
   await serialized(async () => {
     const users = await getUsers();
     const existing = users.find(user => user.email.toLowerCase() === email);
@@ -122,9 +128,11 @@ export async function configureAdministrator(emailInput: string, password: strin
     const passwordHash = hashPassword(password);
     if (existing) {
       existing.passwordHash = passwordHash;
+      existing.administratorPasswordConfigured = true;
       delete existing.sessions;
+      delete existing.passwordReset;
     } else {
-      users.push({ id: crypto.randomUUID(), email, passwordHash, role: "Administrador", name: "Administrador" });
+      users.push({ id: crypto.randomUUID(), email, passwordHash, role: "Administrador", name: "Administrador", administratorPasswordConfigured: true });
     }
     await writeUsersAtomically(users);
   });
@@ -137,11 +145,15 @@ export async function mutateUser(id: string, mutate: (current: User, users: read
     if (index === -1) throw new Error('User not found');
     const current = users[index];
     const original = JSON.stringify(current);
-    const { role, passwordHash } = current;
+    const { email, role, passwordHash } = current;
     const replacement = mutate(current, users);
     const updated = replacement ?? current;
     if (updated.id !== id) throw new Error('A user mutation cannot change the user id');
-    if (updated.role !== role || updated.passwordHash !== passwordHash || updated.customerStatus === 'Inactivo') delete updated.sessions;
+    if (updated.role === 'Administrador' && updated.passwordHash !== passwordHash) updated.administratorPasswordConfigured = true;
+    if (updated.email !== email || updated.role !== role || updated.passwordHash !== passwordHash || updated.customerStatus === 'Inactivo' || updated.employeeAccountDisabled) {
+      delete updated.sessions;
+      delete updated.passwordReset;
+    }
     if (JSON.stringify(updated) === original) return current;
     users[index] = updated;
     await writeUsersAtomically(users);
@@ -174,8 +186,9 @@ const legacyAdminPasswords = new Map<string, boolean>();
 
 export function canAccessAccount(user: User) {
   if (user.role === 'Cliente') return user.customerStatus !== 'Inactivo';
-  if (user.role === 'Ventas' || user.role === 'Producción') return true;
+  if (user.role === 'Ventas' || user.role === 'Producción' || user.role === 'Compras' || user.role === 'Mantenimiento') return !user.employeeAccountDisabled;
   if (user.role !== 'Administrador') return false;
+  if (user.administratorPasswordConfigured) return true;
 
   if (!legacyAdminPasswords.has(user.passwordHash)) {
     legacyAdminPasswords.set(user.passwordHash, verifyPassword('admin123', user.passwordHash));

@@ -4,6 +4,7 @@ export default [
   route("login", "routes/auth/login.tsx"),
   route("register", "routes/auth/register.tsx"),
   route("logout", "routes/auth/logout.tsx"),
+  route("recuperar-contrasena", "routes/auth/recuperar-contrasena.tsx"),
   layout("routes/tienda-publica.tsx", [
     route("catalogo", "routes/catalogo-publico.tsx"),
     route("carrito", "routes/carrito-publico.tsx"),
@@ -13,6 +14,7 @@ export default [
     route("catalogos/:catalogo/crear", "routes/catalogos-crear.tsx"),
     layout("components/Layout.tsx", [
       index("routes/home.tsx"),
+      route("perfil", "routes/perfil.tsx"),
 
       route("ventas", "routes/ventas/layout.tsx", [
         index("routes/ventas/index.tsx"),

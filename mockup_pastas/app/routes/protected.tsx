@@ -8,13 +8,16 @@ import { getInternalData } from "~/data/internal.server";
 import { InternalDataProvider } from "~/components/InternalDataProvider";
 import { requireSession } from "~/utils/access.server";
 import { getPurchaseData } from "~/data/purchase-registration.server";
+import { getEmployees } from "~/data/employees.server";
 
 export const middleware = [requireSession];
 
 export const loader = async ({ request }: Route.LoaderArgs) => {
   const user = await requireUser(request);
   const publicUser = { name: user.name, role: user.role, cart: user.role === "Cliente" ? user.cart : undefined };
-  return { user: publicUser, catalogs: await getCatalogsForRole(user.role), internalData: getInternalData(user.role, user.role === "Administrador" ? await getPurchaseData() : undefined) };
+  const purchases = user.role === "Administrador" || user.role === "Compras" ? await getPurchaseData() : undefined;
+  const employees = user.role === "Cliente" || user.role === "Compras" ? undefined : await getEmployees();
+  return { user: publicUser, catalogs: await getCatalogsForRole(user.role), internalData: getInternalData(user.role, purchases, employees) };
 };
 
 export default function ProtectedLayout() {

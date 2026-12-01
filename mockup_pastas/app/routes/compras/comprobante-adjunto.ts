@@ -5,7 +5,7 @@ import { readPurchaseAttachment, savePurchaseAttachment } from "~/data/purchase-
 import { MAX_ATTACHMENT_SIZE, type PurchaseAttachmentResult } from "~/data/purchase-attachments";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  await requireUserAndRole(request, ["Administrador"]);
+  await requireUserAndRole(request, ["Administrador", "Compras"]);
   const stored = await readPurchaseAttachment(params.kind, params.id);
   if (new URL(request.url).searchParams.has("download")) {
     if (!stored) throw new Response("No hay un archivo adjunto.", { status: 404 });
@@ -20,7 +20,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
-  await requireUserAndRole(request, ["Administrador"]);
+  await requireUserAndRole(request, ["Administrador", "Compras"]);
   if (request.method !== "POST") throw new Response("Método no permitido.", { status: 405 });
   try {
     if (Number(request.headers.get("Content-Length")) > MAX_ATTACHMENT_SIZE + 64 * 1024) throw new Error("El archivo debe pesar hasta 10 MB.");

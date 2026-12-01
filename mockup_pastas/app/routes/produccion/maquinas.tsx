@@ -3,6 +3,6 @@ import { requireUserAndRole } from "~/utils/session.server";
 import type { Route } from "./+types/maquinas";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requireUserAndRole(request, ["Administrador", "Producción"]);
+  await requireUserAndRole(request, ["Administrador"]);
   return redirect("/mantenimiento/maquinas");
 }

@@ -19,6 +19,7 @@ COPY ./package.json package-lock.json /app/
 COPY --from=production-dependencies-env /app/node_modules /app/node_modules
 COPY --from=build-env /app/build /app/build
 COPY ./app/utils/db.server.ts /app/app/utils/db.server.ts
+COPY ./app/data/password-policy.ts /app/app/data/password-policy.ts
 COPY ./scripts/configure-admin.mjs /app/scripts/configure-admin.mjs
 WORKDIR /app
 CMD ["npm", "run", "start"]

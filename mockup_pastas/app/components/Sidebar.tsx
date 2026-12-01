@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { CloseIcon, Logo } from "~/components/icons";
 import { Chevron, EASE_OUT } from "~/components/motion";
 import { NAV_SECTIONS } from "~/data/navigation";
+import { isStaffRole } from "~/data/staff-roles";
 
 import type { PublicUser } from "~/utils/db.server";
 
@@ -105,13 +106,12 @@ export default function Sidebar({ open, onClose, user }: SidebarProps) {
     (to === "/administracion"
       ? pathname.startsWith("/administracion/catalogos/")
       : pathname.startsWith(`${to}/`));
-  const canLogout = ["Administrador", "Ventas", "Producción"].includes(user.role);
+  const canLogout = user.role !== "Cliente";
   const compactRole = user.role === "Administrador" ? "Admin" : user.role;
 
   const filteredSections = NAV_SECTIONS.filter((section) => {
     if (user.role === "Administrador") return true;
-    if (user.role === "Ventas" && section.label === "Ventas") return true;
-    if (user.role === "Producción" && section.label === "Producción") return true;
+    if (isStaffRole(user.role) && section.label === user.role) return true;
     if (user.role === "Cliente" && section.label === "Compras") return true;
     return false;
   }).map(section => {
@@ -149,6 +149,23 @@ export default function Sidebar({ open, onClose, user }: SidebarProps) {
       onClose();
     }
   };
+
+  const profileClass = `staff-profile mb-3 rounded-xl border ${
+    open ? "flex items-center gap-3 px-3 py-3" : "flex flex-col items-center gap-1.5 px-1 py-2"
+  }`;
+  const profileContent = <>
+    <span className="staff-avatar flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold">
+      {user.name.charAt(0).toUpperCase()}
+    </span>
+    {open ? (
+      <span className="min-w-0 leading-tight">
+        <span className="block truncate text-sm font-semibold">{user.name}</span>
+        <span className="staff-sidebar-muted mt-0.5 block truncate text-xs">{user.role}</span>
+      </span>
+    ) : (
+      <span className="staff-sidebar-muted max-w-full text-center text-[8px] font-semibold leading-tight">{compactRole}</span>
+    )}
+  </>;
 
   return (
     <>
@@ -275,26 +292,10 @@ export default function Sidebar({ open, onClose, user }: SidebarProps) {
 
         {canLogout && (
           <div className="staff-sidebar-account mt-auto shrink-0 border-t px-3 pt-3 pb-4">
-            <div
-              className={`staff-profile mb-3 rounded-xl border ${
-                open ? "flex items-center gap-3 px-3 py-3" : "flex flex-col items-center gap-1.5 px-1 py-2"
-              }`}
-              title={`${user.name} · ${user.role}`}
-              role="group"
-              aria-label={`Usuario ${user.name}, perfil ${user.role}`}
-            >
-              <span className="staff-avatar flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold">
-                {user.name.charAt(0).toUpperCase()}
-              </span>
-              {open ? (
-                <span className="min-w-0 leading-tight">
-                  <span className="block truncate text-sm font-semibold">{user.name}</span>
-                  <span className="staff-sidebar-muted mt-0.5 block truncate text-xs">{user.role}</span>
-                </span>
-              ) : (
-                <span className="staff-sidebar-muted max-w-full text-center text-[8px] font-semibold leading-tight">{compactRole}</span>
-              )}
-            </div>
+            <NavLink to="/perfil" onClick={handleNavigate} title="Mi perfil" aria-label={`Mi perfil · ${user.name}`}
+              className={`${profileClass} transition-colors hover:border-amber-500 focus-visible:outline-2 focus-visible:outline-amber-500 aria-[current=page]:border-amber-500`}>
+              {profileContent}
+            </NavLink>
             <div className="staff-submenu border-t pt-3">
               <form action="/logout" method="post">
                 <button

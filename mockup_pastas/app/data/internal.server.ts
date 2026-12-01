@@ -5,17 +5,17 @@ import { SAMPLE_MACHINES, SAMPLE_MAINTENANCES } from "./maintenance-fixtures.ser
 import { MATERIAS_PRIMAS_PRODUCCION, ORDENES_PRODUCCION, PRODUCTOS_PRODUCCION, RECETAS } from "./produccion-fixtures.server";
 import { SAMPLE_CLIENTS, SAMPLE_ORDERS, SAMPLE_INVOICES, SAMPLE_BUDGETS, SAMPLE_REMITS, SAMPLE_CUSTOMER_RETURNS } from "./sales-fixtures.server";
 
-export function getInternalData(role: Role, purchases = purchasesFixtures) {
+export function getInternalData(role: Role, purchases = purchasesFixtures, employees = SAMPLE_EMPLOYEES) {
   const admin = role === "Administrador";
   const sales = role === "Ventas" || admin;
   const production = role === "Producción" || admin;
+  const maintenance = role === "Mantenimiento" || admin;
 
   return {
-    employees: admin ? SAMPLE_EMPLOYEES : undefined,
-    employeeDirectory: sales || production ? SAMPLE_EMPLOYEES.map(({ id, name, status }) => ({ id, name, status })) : undefined,
+    employeeDirectory: sales || production || maintenance ? employees.map(({ id, name, status }) => ({ id, name, status })) : undefined,
     sales: sales ? { SAMPLE_CLIENTS, SAMPLE_ORDERS, SAMPLE_INVOICES, SAMPLE_BUDGETS, SAMPLE_REMITS, SAMPLE_CUSTOMER_RETURNS } : undefined,
     production: production ? { MATERIAS_PRIMAS_PRODUCCION, ORDENES_PRODUCCION, PRODUCTOS_PRODUCCION, RECETAS } : undefined,
-    maintenance: production ? { SAMPLE_MACHINES, SAMPLE_MAINTENANCES } : undefined,
-    purchases: admin ? purchases : undefined,
+    maintenance: maintenance ? { SAMPLE_MACHINES, SAMPLE_MAINTENANCES } : undefined,
+    purchases: admin || role === "Compras" ? purchases : undefined,
   };
 }

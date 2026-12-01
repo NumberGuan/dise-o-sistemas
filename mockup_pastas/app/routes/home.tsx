@@ -5,6 +5,7 @@ import { getUser } from "~/utils/session.server";
 import { getSalesData } from "~/data/sales.server";
 import { currentSalesDate, monthLabel } from "~/data/billing";
 import { ORDER_STATUSES } from "~/data/sales";
+import { isStaffRole, STAFF_MODULES } from "~/data/staff-roles";
 import type { Route } from "./+types/home";
 
 const currency = (value: number) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(value);
@@ -26,8 +27,7 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
     throw redirect("/login");
   }
 
-  if (user.role === "Ventas") throw redirect("/ventas");
-  if (user.role === "Producción") throw redirect("/produccion");
+  if (isStaffRole(user.role)) throw redirect(STAFF_MODULES[user.role]);
   if (user.role === "Cliente") throw redirect("/compras/catalogo");
 
   const publicUser = { name: user.name, role: user.role };

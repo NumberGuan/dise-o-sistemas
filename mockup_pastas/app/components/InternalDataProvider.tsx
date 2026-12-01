@@ -16,8 +16,6 @@ function createWorkspace(initial: InternalData) {
   const data = structuredClone(initial);
   const { production, purchases, sales } = data;
   return {
-    employees: data.employees,
-    employeeDirectory: data.employees ?? data.employeeDirectory,
     maintenance: data.maintenance,
     production: production && { ...production, ...createProductionOperations(production) },
     sales: sales && {
@@ -38,12 +36,12 @@ function createWorkspace(initial: InternalData) {
   };
 }
 
-type Workspace = ReturnType<typeof createWorkspace>;
+type Workspace = ReturnType<typeof createWorkspace> & Pick<InternalData, "employeeDirectory">;
 const InternalDataContext = createContext<Workspace | null>(null);
 
 export function InternalDataProvider({ initial, children }: { initial: InternalData; children: ReactNode }) {
   const [workspace] = useState(() => createWorkspace(initial));
-  return <InternalDataContext.Provider value={workspace}>{children}</InternalDataContext.Provider>;
+  return <InternalDataContext.Provider value={{ ...workspace, employeeDirectory: initial.employeeDirectory }}>{children}</InternalDataContext.Provider>;
 }
 
 export function useInternalData<Key extends keyof Workspace>(key: Key): NonNullable<Workspace[Key]> {

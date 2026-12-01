@@ -65,14 +65,26 @@ La maqueta no integra pagos externos ni sincronización de stock con un sistema 
 | Visitante | Catálogo y carrito público |
 | Cliente activo | Tienda, favoritos, carrito, perfil, cuenta mensual y pedidos propios |
 | Ventas | Clientes, pedidos y demás operaciones de Ventas. Datos de identificación laboral necesarios para asignar responsables |
-| Producción | Producción y Mantenimiento. Datos de identificación laboral necesarios para asignar responsables |
+| Producción | Productos, materias primas, recetas y órdenes de producción |
+| Compras | Proveedores, órdenes de compra y comprobantes de proveedores |
+| Mantenimiento | Máquinas y órdenes de mantenimiento |
 | Administrador | Módulos internos, incluida Compras y la gestión de empleados y catálogos |
 
-Para crear la primera cuenta administradora o cambiar la contraseña de una existente, detené la aplicación y ejecutá `npm run admin:configure` desde `mockup_pastas`. Pasá `ADMIN_EMAIL` y `ADMIN_PASSWORD` como variables de entorno temporales. Elegí una contraseña única de 16 a 128 caracteres y retirala del entorno al terminar. El comando usa el `data/users.json` de esa instancia y revoca las sesiones de la cuenta actualizada. Si recuperás la cuenta administradora de la versión anterior, usá su correo existente. La antigua contraseña predeterminada está bloqueada.
+Para crear la primera cuenta administradora o cambiar la contraseña de una existente, detené la aplicación y ejecutá `npm run admin:configure` desde `mockup_pastas`. Pasá `ADMIN_EMAIL` y `ADMIN_PASSWORD` como variables de entorno temporales. La contraseña debe tener más de 6 caracteres. Retirala del entorno al terminar. El comando usa el `data/users.json` de esa instancia y revoca las sesiones de la cuenta actualizada. Si recuperás una cuenta administradora heredada con la contraseña predeterminada, configurala con su correo existente.
 
 En producción, usá HTTPS y configurá un `SESSION_SECRET` aleatorio propio de al menos 32 caracteres. Si el servidor recibe solicitudes a través de un proxy que cambia el origen, configurá `APP_ORIGIN` con el origen HTTPS público de la aplicación. Configurá el proxy para respetar `Cache-Control: private, no-store` en las respuestas de la aplicación y servir solo los archivos estáticos de `build/client`. Después de actualizar desde una versión anterior, los usuarios deben iniciar sesión de nuevo.
 
 En desarrollo, si no configurás `SESSION_SECRET`, la aplicación genera un secreto local y lo guarda en `data/.session-secret` para conservar las sesiones al recargar o reiniciar el servidor. Mantené ese archivo privado si respaldás el directorio `data/`.
+
+### Recuperación de contraseña por correo
+
+Configurá estas variables en el entorno del servidor para habilitar el envío de enlaces:
+
+- `APP_ORIGIN` con el origen público de la aplicación, por ejemplo `https://pastas.example.com`. En desarrollo puede ser `http://localhost:5173`.
+- `RESEND_API_KEY` con una clave de envío de Resend.
+- `RECOVERY_EMAIL_FROM` con un remitente de un [dominio verificado en Resend](https://resend.com/docs/dashboard/domains/introduction), por ejemplo `Fábrica de Pastas <cuentas@pastas.example.com>`.
+
+El enlace se envía al correo registrado de la cuenta activa, vence a los 30 minutos y se invalida al usarse. El cambio de contraseña cierra las sesiones anteriores. El administrador también puede cambiar su contraseña desde **Perfil** con la contraseña actual.
 
 Ejecutá `npm run test:seguridad` para compilar y comprobar los permisos por rol, el acceso a pedidos propios, el cierre de sesiones y la ausencia de registros internos de muestra en los archivos públicos. Las pruebas usan cuentas temporales y almacenamiento aislado.
 

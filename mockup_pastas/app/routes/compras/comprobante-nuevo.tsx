@@ -17,12 +17,12 @@ function getKind(request: Request): PurchaseDocumentKind {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requireUserAndRole(request, ["Administrador"]);
+  await requireUserAndRole(request, ["Administrador", "Compras"]);
   return { kind: getKind(request), purchases: await getPurchaseData() };
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  await requireUserAndRole(request, ["Administrador"]);
+  await requireUserAndRole(request, ["Administrador", "Compras"]);
   const kind = getKind(request);
   try {
     if (Number(request.headers.get("Content-Length")) > MAX_ATTACHMENT_SIZE + 256 * 1024) throw new Error("El archivo debe pesar hasta 10 MB.");
